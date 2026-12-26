@@ -1,4 +1,4 @@
-"""Gera assets/impressora.svg: objetos 3D em ASCII, "impressos" em papel contínuo.
+"""Gera assets/objetos.<língua>.svg: objetos 3D em ASCII, um por projeto, a rodar.
 
     python gerar.py
 
@@ -8,11 +8,11 @@ import math
 from html import escape
 from pathlib import Path
 
-PAPEL, BANDA, TINTA, FITA = "#f7f4e9", "#dfecdd", "#26332d", "#b3260f"
+FUNDO, TEXTO, CINZA, COR = "#0d1117", "#e6edf3", "#9198a1", "#58a6ff"  # tema escuro do GitHub
 FONTE = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
 COLS, FILAS, CW, CH = 60, 27, 7, 12
-QUADROS, DT, IMPRIMIR = 36, 0.15, 9  # quadros por objeto, segundos por quadro, quadros da impressão
-RAMPA = "@%#*+=-:"  # do mais escuro para o mais claro
+QUADROS, DT, TROCA = 36, 0.15, 9  # quadros por objeto, segundos por quadro, quadros da troca
+RAMPA = ":-=+*#%@"  # do mais escuro para o mais claro
 
 
 def grelha(n):
@@ -20,7 +20,7 @@ def grelha(n):
 
 
 def caixa(cx, cy, cz, lx, ly, lz, pinta=lambda face, a, b: 0, n=44):
-    """Pontos (posição, normal, tinta) das 6 faces. Tinta: 0 preta, 1 vermelha, 2 vidro."""
+    """Pontos (posição, normal, tinta) das 6 faces. Tinta: 0 clara, 1 de destaque, 2 vidro, 3 cheia."""
     for a in grelha(n):
         for b in grelha(n):
             u, v = a * 2 - 1, b * 2 - 1
@@ -98,11 +98,24 @@ def planeta():
     yield from esfera(1.62, 1.62 * inc * 0.6, 0, 0.24, lambda *_: 3, 22)
 
 
+TITULO = {"pt": "Objetos ASCII em 3D a rodar, um por projeto: ", "en": "Rotating 3D ASCII objects, one per project: "}
 PROJETOS = [
-    ("RAT Analyzer", ["Triagem de malware:", "análise estática, regras", "YARA e uma VM isolada."], "Python  C#  React", virus),
-    ("CADBuilder", ["Desenhar edifícios em", "planta e em 3D, numa", "app nativa e offline."], "Rust  egui  wgpu", casa),
-    ("Covilhã Desloca", ["Rotas de transporte", "público, com um motor", "RAPTOR feito de raiz."], "Python  Kotlin  SQL", autocarro),
-    ("Asteroides", ["Base de dados de objetos", "próximos da Terra, com", "gestão de alertas."], "T-SQL  Python", planeta),
+    (virus, "Python  C#  React", {
+        "pt": ("RAT Analyzer", "Triagem de malware:", "análise estática, regras", "YARA e uma VM isolada."),
+        "en": ("RAT Analyzer", "Malware triage: static", "analysis, YARA rules and", "an isolated VM."),
+    }),
+    (casa, "Rust  egui  wgpu", {
+        "pt": ("CADBuilder", "Desenho de edifícios em", "planta e em 3D, numa", "app nativa e offline."),
+        "en": ("CADBuilder", "Building design in plan", "and in 3D, in a native,", "offline app."),
+    }),
+    (autocarro, "Python  Kotlin  SQL", {
+        "pt": ("Covilhã Desloca", "Rotas de transporte", "público, com um motor", "RAPTOR feito de raiz."),
+        "en": ("Covilhã Desloca", "Public transport routes,", "with a RAPTOR engine", "built from scratch."),
+    }),
+    (planeta, "T-SQL  Python", {
+        "pt": ("Asteroides", "Base de dados de objetos", "próximos da Terra, com", "gestão de alertas."),
+        "en": ("Asteroids", "Database of near-Earth", "objects, with alert", "management."),
+    }),
 ]
 
 
@@ -119,14 +132,14 @@ def camara(q, inclina=-0.36):
 
 
 def encaixa(pontos):
-    """Maior escala, e centro vertical, com que o objeto cabe no papel durante a volta toda."""
+    """Maior escala, e centro vertical, com que o objeto cabe na imagem durante a volta toda."""
     vistos = [(abs(x) * 7 / (7 + z), y * 7 / (7 + z)) for q in range(QUADROS) for roda in [camara(q)] for x, y, z in (roda(*p[0]) for p in pontos[::5])]
     cima, baixo = min(y for _, y in vistos), max(y for _, y in vistos)
     return min((COLS / 2 - 1) * CW / CH / max(x for x, _ in vistos), (FILAS - 2) / (baixo - cima)), (cima + baixo) / 2
 
 
 def desenha(pontos, q, escala, centro):
-    """Projeta e resolve a profundidade. Devolve {(coluna, fila): (carácter, vermelho)}."""
+    """Projeta e resolve a profundidade. Devolve {(coluna, fila): (carácter, destaque)}."""
     roda = camara(q)
     fundo = {}
     for pos, normal, tinta in pontos:
@@ -139,58 +152,60 @@ def desenha(pontos, q, escala, centro):
                 continue
             brilho = max(0, -0.5 * nx - 0.62 * ny - 0.6 * nz)
         c, f = int(COLS / 2 + x * k * escala * CH / CW), int(FILAS / 2 + (y * k - centro) * escala)
-        assert 0 <= c < COLS and 0 <= f < FILAS, "o objeto não cabe no papel"
+        assert 0 <= c < COLS and 0 <= f < FILAS, "o objeto não cabe na imagem"
         if z < fundo.get((c, f), (9e9,))[0]:
             ch = {2: ".", 3: "@"}.get(tinta) or RAMPA[min(7, int(brilho * 8))]
             fundo[c, f] = (z, ch, tinta == 1)
     return {k: v[1:] for k, v in fundo.items()}
 
 
-def gera():
-    n = len(PROJETOS)
-    total, ciclo = n * QUADROS, n * QUADROS * DT
+def roda_tudo():
     giros = []
-    for *_, forma in PROJETOS:
+    for forma, *_ in PROJETOS:
         pontos = list(forma())
         encaixe = encaixa(pontos)
         giros.append([desenha(pontos, q, *encaixe) for q in range(QUADROS)])
+    return giros
 
+
+def gera(lingua, giros):
+    n = len(PROJETOS)
+    total, ciclo = n * QUADROS, n * QUADROS * DT
     s = []
     for i in range(n):
         for q in range(QUADROS):
             novo, velho = giros[i][q], giros[i - 1][q]
-            corte = FILAS * (q + 1) // IMPRIMIR if q < IMPRIMIR else FILAS  # a cabeça de impressão desce
+            corte = FILAS * (q + 1) // TROCA if q < TROCA else FILAS  # a linha de varrimento desce
             camadas = []
-            for vermelho in (False, True):
+            for destaque in (False, True):
                 filas = []
                 for f in range(FILAS):
                     fonte = novo if f < corte else velho
-                    txt = "".join(fonte[c, f][0] if (c, f) in fonte and fonte[c, f][1] == vermelho else " " for c in range(COLS)).rstrip()
+                    txt = "".join(fonte[c, f][0] if (c, f) in fonte and fonte[c, f][1] == destaque else " " for c in range(COLS)).rstrip()
                     if txt:
                         filas.append(f'<tspan x="44" y="{20 + f * CH}">{txt}</tspan>')
-                camadas.append(f'<text{" class=" + chr(34) + "r" + chr(34) if vermelho else ""}>{"".join(filas)}</text>')
+                camadas.append(f'<text class="{"r" if destaque else "o"}">{"".join(filas)}</text>')
             if corte < FILAS:
-                camadas.append(f'<path d="M44 {13 + corte * CH}h420" stroke="{FITA}" stroke-width="2"/>')
-            # começa no objeto 0 já impresso: é também o que se vê sem animação
-            atraso = ((i * QUADROS + q - IMPRIMIR) % total) * DT - ciclo
-            base = ' id="b"' if i == 0 and q == IMPRIMIR else ""
+                camadas.append(f'<path d="M44 {13 + corte * CH}h420" stroke="{COR}" stroke-width="2"/>')
+            # começa no objeto 0 já desenhado: é também o que se vê sem animação
+            atraso = ((i * QUADROS + q - TROCA) % total) * DT - ciclo
+            base = ' id="b"' if i == 0 and q == TROCA else ""
             s.append(f'<g class="q"{base} style="animation-delay:{atraso:.2f}s">{"".join(camadas)}</g>')
-    for i, (nome, desc, feito, _) in enumerate(PROJETOS):
-        atraso = ((i * QUADROS - IMPRIMIR // 2) % total) * DT - ciclo
+    for i, (_, feito, textos) in enumerate(PROJETOS):
+        nome, *desc = textos[lingua]
+        atraso = ((i * QUADROS - TROCA // 2) % total) * DT - ciclo
         corpo = f'<text x="490" y="122" class="n">{escape(nome)}</text>'
         corpo += "".join(f'<text x="490" y="{156 + j * 24}" class="d">{escape(l)}</text>' for j, l in enumerate(desc))
         corpo += f'<text x="490" y="242" class="d r">{escape(feito)}</text>'
         s.append(f'<g class="p"{" id=" + chr(34) + "a" + chr(34) if i == 0 else ""} style="animation-delay:{atraso:.2f}s">{corpo}</g>')
 
-    # furos recortados no papel: deixam ver o fundo do GitHub, claro ou escuro
-    furos = "".join(f"M{x - 5} {y}a5 5 0 1 0 10 0a5 5 0 1 0-10 0z" for x in (15, 785) for y in range(18, 348, 24))
-    bandas = "".join(f'<rect x="30" y="{y}" width="740" height="36" fill="{BANDA}"/>' for y in range(36, 348, 72))
-    titulo = "Objetos ASCII em 3D impressos em papel contínuo, um por projeto: " + ", ".join(p[0] for p in PROJETOS)
+    titulo = TITULO[lingua] + ", ".join(p[2][lingua][0] for p in PROJETOS)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 348" width="800" height="348" role="img" aria-label="{titulo}">
 <title>{titulo}</title>
 <style>
-text{{font:{CW / 0.6:.2f}px {FONTE};fill:{TINTA};white-space:pre}}
-.r{{fill:{FITA}}}
+text{{font:{CW / 0.6:.2f}px {FONTE};fill:{TEXTO};white-space:pre}}
+.r{{fill:{COR}}}
+.o{{fill:{CINZA}}}
 .n{{font-size:27px;font-weight:700}}
 .d{{font-size:17px}}
 .q,.p{{visibility:hidden;animation:q {ciclo:g}s step-end infinite}}
@@ -199,9 +214,7 @@ text{{font:{CW / 0.6:.2f}px {FONTE};fill:{TINTA};white-space:pre}}
 @keyframes p{{0%{{visibility:visible}}{100 / n:g}%{{visibility:hidden}}}}
 @media (prefers-reduced-motion:reduce){{.q,.p{{animation:none}}#a,#b{{visibility:visible}}}}
 </style>
-<path fill-rule="evenodd" fill="{PAPEL}" d="M0 0H800V348H0z{furos}"/>
-{bandas}
-<path d="M30 0V348M770 0V348" stroke="{TINTA}" stroke-opacity=".35" stroke-dasharray="3 4"/>
+<rect width="800" height="348" rx="6" fill="{FUNDO}"/>
 <g xml:space="preserve">
 {chr(10).join(s)}
 </g></svg>
@@ -209,7 +222,9 @@ text{{font:{CW / 0.6:.2f}px {FONTE};fill:{TINTA};white-space:pre}}
 
 
 if __name__ == "__main__":
-    destino = Path(__file__).parent / "assets" / "impressora.svg"
-    destino.parent.mkdir(exist_ok=True)
-    destino.write_text(gera(), encoding="utf-8", newline="\n")
-    print(destino, f"{destino.stat().st_size / 1024:.0f} KB")
+    giros = roda_tudo()
+    for lingua in TITULO:
+        destino = Path(__file__).parent / "assets" / f"objetos.{lingua}.svg"
+        destino.parent.mkdir(exist_ok=True)
+        destino.write_text(gera(lingua, giros), encoding="utf-8", newline="\n")
+        print(destino, f"{destino.stat().st_size / 1024:.0f} KB")

@@ -1,14 +1,59 @@
-<img src="assets/impressora.svg" width="100%" alt="Papel contínuo de impressora onde quatro objetos em ASCII 3D são impressos e rodam: um vírus (RAT Analyzer), uma casa (CADBuilder), um autocarro (Covilhã Desloca) e um planeta com um asteroide em órbita (Asteroides).">
+<details name="lang">
+<summary><b>English</b></summary>
+<br>
 
-Faço ferramentas, do motor à interface. Cada objeto da impressora é uma delas.
+<img src="assets/objetos.en.svg" width="100%" alt="Four rotating 3D ASCII objects, one at a time: a virus (RAT Analyzer), a house (CADBuilder), a bus (Covilhã Desloca) and a planet with an orbiting asteroid (Asteroids).">
 
-| Projeto | O que faz | Feito com |
+I build software end to end: security tools, desktop and mobile applications, and databases.
+
+### Projects
+
+| Project | Description | Technologies |
 |:--|:--|:--|
-| **RAT Analyzer** | Procura trojans de acesso remoto num ficheiro: descompila-o, passa-lhe regras YARA, calcula o risco e pode observá-lo numa VM isolada. | Python, C#, React |
-| **CADBuilder** | Desenho de edifícios em planta e em 3D, numa aplicação nativa que funciona offline. Em desenvolvimento. | Rust, egui, wgpu |
-| **[Covilhã Desloca](https://github.com/tlxp/ProjetoPDM)** | App Android com rotas de autocarro e comboio. Projeto de grupo: fiz o motor de rotas e o backend. | Python, Kotlin, SQL |
-| **Asteroides** | Base de dados de objetos próximos da Terra, com importação de CSV, triggers e gestão de alertas. | T-SQL, Python |
+| **RAT Analyzer** | Malware triage platform focused on remote access trojans: decompilation, YARA rules, risk scoring and behavioural analysis in an isolated VM. | Python, C#, React |
+| **CADBuilder** | Native, offline desktop application for designing buildings in plan and in 3D. In development. | Rust, egui, wgpu |
+| **[Covilhã Desloca](https://github.com/tlxp/ProjetoPDM)** | Android app for bus and train routes. Group project: I built the routing engine and the backend. | Python, Kotlin, SQL |
+| **Asteroids** | Database for monitoring near-Earth objects, with CSV import, stored procedures, triggers and alert management. | T-SQL, Python |
 
-O código do Covilhã Desloca é aberto. Os outros três repositórios são privados.
+The Covilhã Desloca repository is public; the others are private.
 
-<sub>A animação é um único SVG, sem JavaScript: [gerar.py](gerar.py) roda os objetos em 3D e converte-os em ASCII.</sub>
+### Skills
+
+| Area | Technologies |
+|:--|:--|
+| **Languages** | Python, Rust, TypeScript, Kotlin, Java, C, C++, C#, SQL |
+| **Applications** | React, FastAPI, Jetpack Compose, WPF, egui |
+| **Data and infrastructure** | SQL Server, Supabase, Docker, Hyper-V |
+| **Security** | Static analysis, YARA, VM sandboxing |
+
+</details>
+
+<details name="lang" open>
+<summary><b>Português</b></summary>
+<br>
+
+<img src="assets/objetos.pt.svg" width="100%" alt="Quatro objetos em ASCII 3D a rodar, um de cada vez: um vírus (RAT Analyzer), uma casa (CADBuilder), um autocarro (Covilhã Desloca) e um planeta com um asteroide em órbita (Asteroides).">
+
+Desenvolvo software de ponta a ponta: ferramentas de segurança, aplicações desktop e móveis, e bases de dados.
+
+### Projetos
+
+| Projeto | Descrição | Tecnologias |
+|:--|:--|:--|
+| **RAT Analyzer** | Plataforma de triagem de malware focada em trojans de acesso remoto: descompilação, regras YARA, pontuação de risco e análise comportamental numa VM isolada. | Python, C#, React |
+| **CADBuilder** | Aplicação desktop nativa e offline para desenhar edifícios em planta e em 3D. Em desenvolvimento. | Rust, egui, wgpu |
+| **[Covilhã Desloca](https://github.com/tlxp/ProjetoPDM)** | App Android com rotas de autocarro e comboio. Projeto de grupo: desenvolvi o motor de rotas e o backend. | Python, Kotlin, SQL |
+| **Asteroides** | Base de dados para monitorizar objetos próximos da Terra, com importação de CSV, procedimentos, triggers e gestão de alertas. | T-SQL, Python |
+
+O repositório do Covilhã Desloca é público; os restantes são privados.
+
+### Competências
+
+| Área | Tecnologias |
+|:--|:--|
+| **Linguagens** | Python, Rust, TypeScript, Kotlin, Java, C, C++, C#, SQL |
+| **Aplicações** | React, FastAPI, Jetpack Compose, WPF, egui |
+| **Dados e infraestrutura** | SQL Server, Supabase, Docker, Hyper-V |
+| **Segurança** | Análise estática, YARA, sandbox em VM |
+
+</details>
